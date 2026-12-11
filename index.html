@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Chương 6 — Công nghiệp hóa, hiện đại hóa và hội nhập kinh tế quốc tế của Việt Nam — Kinh tế chính trị Mác – Lênin</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f5fa; color: #1c2733; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 22px 10px 8px; }
+  header h1 { font-size: 22px; color: #1f3b63; }
+  header p { color: #5a6b80; font-size: 14px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(31,59,99,.08); padding: 20px; margin-top: 14px; }
+  .btn { display: inline-block; border: none; cursor: pointer; background: #1f6fd6; color: #fff; font-size: 16px; font-weight: 600; padding: 12px 22px; border-radius: 10px; }
+  .btn:hover { background: #185cb4; }
+  .btn.ghost { background: #e8eef7; color: #1f3b63; }
+  .btn.ghost:hover { background: #d7e2f2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .spread { justify-content: space-between; }
+  label.opt-mode { display: flex; gap: 8px; align-items: center; background: #f2f5fa; border: 2px solid #dbe4f0; border-radius: 10px; padding: 12px 14px; cursor: pointer; flex: 1; min-width: 200px; }
+  label.opt-mode input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .chk input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .progress { height: 10px; background: #e3eaf4; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; }
+  .progress > div { height: 100%; background: #1f6fd6; width: 0%; transition: width .25s; }
+  .meta { font-size: 14px; color: #5a6b80; display: flex; justify-content: space-between; }
+  .qtext { font-size: 18px; font-weight: 700; line-height: 1.45; margin: 12px 0 16px; }
+  .answers { display: grid; gap: 10px; }
+  .ans { text-align: left; width: 100%; background: #f7f9fc; border: 2px solid #dbe4f0; border-radius: 10px; padding: 13px 15px; font-size: 16px; cursor: pointer; line-height: 1.4; color: #1c2733; -webkit-text-fill-color: #1c2733; opacity: 1; }
+  .ans:disabled { opacity: 1; color: #1c2733; -webkit-text-fill-color: #1c2733; }
+  .ans:hover { border-color: #1f6fd6; }
+  .ans.sel { border-color: #1f6fd6; background: #e8f1fd; }
+  .ans.right { border-color: #1d9d55; background: #e5f7ec; }
+  .ans.wrong { border-color: #d63b3b; background: #fdecec; }
+  .ans .tag { font-weight: 700; margin-right: 8px; color: #1f3b63; }
+  .feedback { margin-top: 14px; font-size: 15px; padding: 12px 14px; border-radius: 10px; display: none; }
+  .feedback.ok { display: block; background: #e5f7ec; color: #146c3c; }
+  .feedback.bad { display: block; background: #fdecec; color: #9c2222; }
+  .note { margin-top: 10px; font-size: 13.5px; color: #8a6d1a; background: #fff7dd; border-radius: 8px; padding: 10px 12px; display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin-top: 12px; }
+  .grid button { border: 1.5px solid #c9d6e8; background: #fff; border-radius: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+  .grid button.done { background: #1f6fd6; color: #fff; border-color: #1f6fd6; }
+  .grid button.cur { outline: 3px solid #f2b01e; }
+  .grid button.bad { background: #d63b3b; border-color: #d63b3b; color: #fff; }
+  .score { text-align: center; }
+  .score .big { font-size: 44px; font-weight: 800; color: #1f3b63; }
+  .review { margin-top: 14px; }
+  .review .item { border-top: 1px solid #e3eaf4; padding: 12px 0; }
+  .review .item b { color: #1f3b63; }
+  .yours { color: #d63b3b; } .correct { color: #1d9d55; font-weight: 600; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .mt { margin-top: 16px; }
+  .homebtn { position: fixed; top: 12px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: none; background: #1f6fd6; color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(31,59,99,.25); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .homebtn:hover { background: #185cb4; }
+  .homebtn svg { width: 24px; height: 24px; fill: #fff; }
+  .hist { margin-top: 16px; border-top: 1px solid #e3eaf4; padding-top: 12px; }
+  .hist h3 { font-size: 15px; color: #1f3b63; margin-bottom: 8px; }
+  .hist .hrow { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #e3eaf4; }
+  .hist .hrow:last-child { border-bottom: none; }
+  .breakdown { font-size: 17px; font-weight: 700; margin-top: 8px; }
+  .breakdown .ok { color: #1d9d55; } .breakdown .bad { color: #d63b3b; } .breakdown .skip { color: #5a6b80; }
+</style>
+</head>
+<body>
+<button class="homebtn" id="btnHome" onclick="goHome()" title="Về trang đầu" aria-label="Về trang đầu"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3z"/></svg></button>
+<div class="wrap">
+  <header>
+    <h1>Quiz Chương 6 — Công nghiệp hóa, hiện đại hóa và hội nhập kinh tế quốc tế của Việt Nam</h1>
+    <p>54 câu trắc nghiệm — làm trực tiếp trên trang này, chấm điểm ngay</p>
+  </header>
+
+  <!-- START -->
+  <div class="card" id="screen-start">
+    <h2 style="font-size:18px;margin-bottom:12px;">Chọn chế độ làm bài</h2>
+    <div class="row">
+      <label class="opt-mode"><input type="radio" name="mode" value="practice" checked>
+        <span><b>Luyện tập</b><br><small>Biết đúng/sai ngay sau mỗi câu</small></span></label>
+      <label class="opt-mode"><input type="radio" name="mode" value="exam">
+        <span><b>Thi thử</b><br><small>Làm hết 54 câu, nộp bài mới chấm (tối đa 54 phút)</small></span></label>
+    </div>
+    <div class="row mt">
+      <label class="chk"><input type="checkbox" id="shuffleQ"> Trộn thứ tự câu hỏi</label>
+      <label class="chk"><input type="checkbox" id="shuffleA"> Trộn thứ tự đáp án</label>
+    </div>
+    <div class="center mt">
+      <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+    </div>
+    <div class="hist hidden" id="histStart"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="meta"><span id="counter">Câu 1/54</span><span id="timer"></span><span id="scoreLive"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="note" id="qnote"></div>
+    <div class="row spread mt">
+      <button class="btn ghost" id="btnPrev" onclick="go(-1)">← Câu trước</button>
+      <button class="btn ghost" id="btnGrid" onclick="toggleGrid()">Danh sách câu</button>
+      <button class="btn" id="btnNext" onclick="go(1)">Câu tiếp →</button>
+    </div>
+    <div class="grid hidden" id="grid"></div>
+    <div class="center mt">
+      <button class="btn hidden" id="btnSubmit" onclick="submitQuiz()">Nộp bài &amp; xem kết quả</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card hidden" id="screen-result">
+    <div class="score">
+      <div class="big" id="finalScore">0/54</div>
+      <p class="breakdown" id="finalBreakdown"></p>
+      <p id="finalMsg" style="margin-top:6px;color:#5a6b80;"></p>
+    </div>
+    <div class="row center mt" style="justify-content:center;">
+      <button class="btn" onclick="location.reload()">Làm lại từ đầu</button>
+      <button class="btn ghost hidden" id="btnRetryWrong" onclick="retryWrong()">Làm lại các câu sai</button>
+    </div>
+    <div class="hist hidden" id="histResult"></div>
+    <div class="review" id="review"></div>
+    <p class="breakdown center" id="finalBreakdown2"></p>
+  </div>
+</div>
+
+<script>
+const DATA = [{"n": 1, "q": "Công nghiệp hóa, hiện đại hóa:", "options": {"A": "Giúp khối liên minh công nhân, nông dân và tri thức ngày càng được tăng cường, củng cố", "B": "Nâng cao vai trò lãnh đạo của giai cấp công nhân", "C": "Giúp khối liên minh công nhân, nông dân và tri thức ngày càng được tăng cường, củng cố; Nâng cao vai trò lãnh đạo của giai cấp công nhân", "D": "Không có đáp án đúng"}, "answer": "C"}, {"n": 2, "q": "Một trong những nội dung công nghiệp hóa, hiện đại hóa ở Việt Nam là:", "options": {"A": "Tạo lập những điều kiện có thể thực hiện chuyển đổi từ nền sản xuất - xã hội lạc hậu sang nền sản xuất - xã hội tiến bộ", "B": "Chỉ thực hiện công nghiệp hóa, hiện đại hóa ở thành thị", "C": "Chỉ thực hiện công nghiệp hóa, hiện đại hóa ở một số vùng", "D": "Tất cả đều đúng"}, "answer": "A"}, {"n": 3, "q": "Một trong những đặc điểm chủ yếu của công nghiệp hóa, hiện đại hóa ở Việt Nam là:", "options": {"A": "Công nghiệp hóa, hiện đại hóa gắn với phát triển kinh tế tri thức", "B": "Công nghiệp hóa, hiện đại hóa trong điều kiện kinh tế khép kín", "C": "Công nghiệp hoá, hiện đại hóa là quá trình chuyển đổi một phần các hoạt động sản xuất kinh doanh và quản lý - kinh tế xã hội", "D": "Công nghiệp hóa, hiện đại hóa chỉ coi trọng công nghiệp nặng"}, "answer": "A"}, {"n": 4, "q": "Đảng ta nêu ra quan niệm về công nghiệp hóa, hiện đại hóa như sau:", "options": {"A": "Công nghiệp hóa, hiện đại hóa là qúa trình chuyển đổi căn bản, tòa diện các hoạt động sản xuất kinh doanh, dịch vụ và quản lý kinh tế - xã hội", "B": "Từ sử dụng sức lao động thủ công là chính sang sử dụng một cách phổ biến sức lao động với công nghệ, phương tiện, phương pháp tiên tiến hiện đại dựa trên sự phát triển của công nghiệp và tiến bộ khoa học công nghệ, nhằm tạo ra năng suất lao động xã hội cao", "C": "Tất cả đều đúng", "D": "Công nghiệp hóa, hiện đại hóa là quá trình chuyển đổi căn bản, tòa diện các hoạt động sản xuất kinh doanh, dịch vụ và quản lý kinh tế - xã hội từ sử dụng sức lao động thủ công là chính sang sử dụng một cách phổ biến sức lao động với công nghệ, phương tiện, phương pháp tiên tiến hiện đại dựa trên sự phát triển của công nghiệp và tiến bộ khoa học công nghệ, nhằm tạo ra năng suất lao động xã hội cao"}, "answer": "D"}, {"n": 5, "q": "Để thực hiện thành công quá trình công nghiệp hóa, hiện đại hóa nông nghiệp, nông thôn đòi hỏi phải:", "options": {"A": "Ứng dụng công nghệ sinh học vào sản xuất, thực hiện cơ giới hóa, điện khí hóa, thủy lợi hóa", "B": "Phát triển công, thương nghiệp và dịch vụ phục vụ cho nông nghiệp, nông thôn, từng bước xây dựng hệ thống kết cấu hạ tầng đồng bộ cho phát triển nông nghiệp, nông thôn", "C": "Ứng dụng công nghệ sinh học vào sản xuất, thực hiện cơ giới hóa, điện khí hóa, thủy lợi hóa; Phát triển công, thương nghiệp và dịch vụ phục vụ cho nông nghiệp, nông thôn, từng bước xây dựng hệ thống kết cấu hạ tầng đồng bộ cho phát triển nông nghiệp, nông thôn", "D": "Tất cả đều sai"}, "answer": "C"}, {"n": 6, "q": "Nguồn vốn để công nghiệp hóa ở các nước tư bản cổ điển chủ yếu:", "options": {"A": "Do bóc lột lao động làm thuê, làm phá sản những người sản xuất nhỏ trong nông nghiệp", "B": "Do xâm chiếm và cướp bóc thuộc địa", "C": "Tất cả đều sai", "D": "Do bóc lột lao động làm thuê, làm phá sản những người sản xuất nhỏ trong nông nghiệp và do xâm chiếm và cướp bóc thuộc địa"}, "answer": "D"}, {"n": 7, "q": "Nhật Bản và các nước công nghiệp hóa mới (NICs) đã sử dụng con đường nào để tiến hành công nghiệp hóa, hiện đại hóa:", "options": {"A": "Thông qua đầu tư nghiên cứu, chế tạo và hoàn thiện dần dần trình độ công nghệ từ trình độ thấp đến trình độ cao, diễn ra trong thời gian dài, tổn thất nhiều trong quá trình thử nghiệm", "B": "Tiếp nhận chuyển giao công nghệ hiện đại từ nước phát triển hơn, đòi hỏi phải có nhiều vốn, ngoại tệ và chịu sự phụ thuộc vào nước ngoài", "C": "Xây dựng chiến lược phát triển khoa học, công nghệ nhiều tầng, kết hợp cả công nghệ truyền thống và công nghệ hiện đại. Kết hợp vừa nghiên cứu chế tạo vừa tiếp nhận chuyển giao công nghệ từ các nước phát triển hơn, con đường vừa cơ bản, lâu dài và vững chắc vừa đảm bảo đi tắt và bám đuổi theo các nước phát triển hơn", "D": "Tất cả đều đúng"}, "answer": "C"}, {"n": 8, "q": "Chiến lược công nghiệp hóa của Nhật Bản và các nước công nghiệp mới (NICs) như Hàn Quốc, Singapore:", "options": {"A": "Là chiến lược công nghiệp hóa rút ngắn, đẩy mạnh xuất khẩu và nhập khẩu", "B": "Là chiến lược công nghiệp hóa rút ngắn, đẩy mạnh xuất khẩu, phát triển sản xuất trong nước thay thế hàng nhập khẩu, thông qua viẹc tận dụng lợi thế về khoa học, công nghệ của các nước đi trước, cùng với việc phát huy nguồn lực và lợi thế trong nước, thu hút nguồn lực từ bên ngoài để tiến hành công nghiệp hóa gắn với hiện đại hóa", "C": "Là chiến lược công nghiệp hóa không thu hút nguồn lực từ bên ngoài", "D": "Là chiến lược đẩy mạnh nhập khẩu"}, "answer": "B"}, {"n": 9, "q": "Điền vào chỗ trống: \"Có chính sách đãi ngộ thỏa đáng đối với người tài, coi hiền tài là nguyên khí quốc gia, là ... để phát triển đất nước trong thời đại khoa học - công nghệ mới\"", "options": {"A": "Điều kiện tiên quyết", "B": "Điều kiện khách quan", "C": "Điều kiện chủ quan", "D": "Tất cả đều đúng"}, "answer": "A"}, {"n": 10, "q": "Mô hình công nghiệp hóa kiểu Liên Xô (cũ)", "options": {"A": "Là chiến lược công nghiệp hóa rút ngắn, đẩy mạnh xuất khẩu", "B": "Thường là ưu tiên phát triển công nghiệp nặng và công nghiệp nhẹ", "C": "Nhà nước phải huy động những nguồn lực to lớn trong toàn xã hội, từ đó phân bổ, đầu tư cho ngành công nghiệp nặng, mà trực tiếp là ngành cơ khí, chế tạo máy, thông qua cơ chế kế hoạch hóa tập trung, mệnh lệnh", "D": "Thường là ưu tiên phát triển công nghiệp nhẹ"}, "answer": "C"}, {"n": 11, "q": "Công nghiệp hóa là:", "options": {"A": "Quá trình chuyển đổi nền sản xuất xã hội dựa trên lao động thủ công", "B": "Quá trình chuyển đổi nền sản xuất xã hội từ dựa trên lao động thủ công là chính sang nền sản xuất xã hội dựa chủ yếu trên lao động bằng máy móc nhằm tạo ra năng suất lao động xã hội cao", "C": "Quá trình chuyển đổi nền sản xuất xã hội dựa trên lao động tiên tiến", "D": "Tất cả đều đúng"}, "answer": "B"}, {"n": 12, "q": "C.Mác đã khái quát tính quy luật của cách mạng công nghiệp lần thứ nhất ở các giai đoạn phát triển là:", "options": {"A": "Hiệp tác giản đơn, công trường thủ công và đại công nghiệp", "B": "Hiệp tác giản đơn, công trường thủ công", "C": "Công trường thủ công và đại công nghiệp", "D": "Hiệp tác giản đơn và đại công nghiệp"}, "answer": "A"}, {"n": 13, "q": "Mô hình công nghiệp hóa cổ điển:", "options": {"A": "Gắn liền với cuộc cách mạng công nghiệp lần thứ hai", "B": "Gắn liền với cuộc cách mạng công nghiệp lần thứ ba", "C": "Được thực hiện gắn liền với cuộc cách mạng công nghiệp lần thứ nhất", "D": "Gắn liền với cuộc cách mạng công nghiệp lần thứ tư"}, "answer": "C"}, {"n": 14, "q": "Cách mạng công nghiệp lần thứ nhất bắt nguồn từ quốc gia?", "options": {"A": "Đức", "B": "Anh", "C": "Pháp", "D": "Hoa Kỳ"}, "answer": "B"}, {"n": 15, "q": "Cách mạng công nghiệp lần thứ 3 diễn ra", "options": {"A": "Từ khoảng những năm đầu thập niên 60 đến cuối thế kỷ XX", "B": "Từ nửa cuối XVI đến đầu XVII", "C": "Từ nửa cuối thế kỷ XVII đến đầu thế kỷ XVIII", "D": "Từ nửa cuối thế kỷ XV đến đầu thế kỷ XVI"}, "answer": "A"}, {"n": 16, "q": "Sự thích ứng với những tác động mới của cách mạng công nghiệp 4.0:", "options": {"A": "Chỉ là nhiệm vụ của nhà nước", "B": "Không phải là nhiệm vụ của nhà nước hay doanh nghiệp mà là củ toàn dân, mỗi công dân", "C": "Chỉ là nhiệm vụ của doanh nghiệp", "D": "Chỉ là nhiệm vụ của cá nhân"}, "answer": "B"}, {"n": 17, "q": "Cách mạng công nghiệp lần thứ tư được đề cập lần đầu tiên ở:", "options": {"A": "Hội chợ triển lãm công nghệ ở Hannover (CHLB Đức)", "B": "Hội chợ triển lãm công nghệ ở Pháp", "C": "Hội chợ triển lãm công nghệ ở Hoa Kỳ", "D": "Hội chợ triển lãm công nghệ ở Anh"}, "answer": "A"}, {"n": 18, "q": "Cách mạng công nghiệp lần thứ tư có biểu hiện đặc trưng là:", "options": {"A": "Sử dụng năng lượng điện và động cơ điện", "B": "Chuyển nền sản xuất cơ khí sang nền sản xuất điện - cơ khí", "C": "Sự xuất hiện các công nghệ mới có tính đột phá về chất như: trí tuệ nhân tạo, big data, in 3D...", "D": "Công trường thủ công và đại công nghiệp"}, "answer": "C"}, {"n": 19, "q": "Cơ sở vật chất - kỹ thuật của chủ nghĩa xã hội phải là nền kinh tế hiện đại:", "options": {"A": "Có cơ cấu kinh tế hợp lý", "B": "Có trình độ xã hội hóa cao dựa trên trình độ khoa học và công nghệ hiện đại", "C": "Có cơ cấu cấu kinh tế hợp lý; Có trình độ xã hội hóa cao dựa trên trình độ khoa học và công nghệ hiện đại", "D": "Không có đáp án đúng"}, "answer": "C"}, {"n": 20, "q": "Chủ thể nào sẽ được đặt vào vị trí trung tâm trong hội nhập kinh tế quốc tế của Việt Nam?", "options": {"A": "Đội ngũ trí thức", "B": "Nhà nước", "C": "Doanh nghiệp", "D": "Người dân"}, "answer": "C"}, {"n": 21, "q": "Trong hội nhập quốc tế toàn diện, chủ thể nào sẽ là lực lượng nòng cốt?", "options": {"A": "Doanh nghiệp và đội ngũ doanh nhân", "B": "Người dân", "C": "Nhà nước", "D": "Đảng Cộng sản Việt Nam"}, "answer": "A"}, {"n": 22, "q": "Cơ cấu kinh tế bao gồm…?", "options": {"A": "Cơ cấu ngành, cơ cấu vùng và cơ cấu thành phần kinh tế", "B": "Cơ cấu ngành, cơ cấu vùng và cơ cấu nguồn lực kinh tế", "C": "Cơ cấu ngành, cơ cấu vùng và cơ cấu nguồn lực", "D": "Cơ cấu nguồn lực, cơ cấu vùng và cơ cấu ngành kinh tế"}, "answer": "A"}, {"n": 23, "q": "Mối quan hệ tỉ lệ giữa các ngành, các vùng và các thành phần kinh tế là nội dung khái niệm nào?", "options": {"A": "Cơ cấu kinh tế", "B": "Tăng trưởng kinh Scan totế open on Studeersnel", "C": "Phát triển kinh tế", "D": "Biến đổi kinh tế"}, "answer": "A"}, {"n": 24, "q": "Quá trình công nghiệp hóa ở các tư bản cổ điển diễn ra khoảng bao nhiêu năm?", "options": {"A": "20 – 30 năm", "B": "30 đến 40 năm", "C": "40 đến 50 năm", "D": "60 đến 80 năm"}, "answer": "D"}, {"n": 25, "q": "Tiền đề của cuộc Cách mạng công nghiệp lần thứ nhất được phát triển trước hết trong lĩnh vực nào?", "options": {"A": "Cơ khí", "B": "Điện", "C": "Hóa chất", "D": "Dệt vải"}, "answer": "D"}, {"n": 26, "q": "Cách mạng công nghiệp lần thứ tư được đề cập vào năm nào?", "options": {"A": "2010", "B": "2011", "C": "2012", "D": "2014"}, "answer": "B"}, {"n": 27, "q": "Điền từ ngữ thích hợp vào chỗ chấm: Cách mạng công nghiệp là những bước phát triển ...(1)... về chất trình độ của tư liệu lao động trên Scan cơ tosở nh open onững ...(2)... về kĩ Studeersnel thuật và công nghệ trong quá trình phát triển của nhân lo ại kéo theo sự thay đổi căn bản về phân công lao động xã hội cũng như tạo bước phát triển ...(3)... cao hơn hẳn nhờ áp dụng một cách phổ biến những tính năng mới trong kĩ thuật - công nghệ đó vào đời sống xã hội.", "options": {"A": "(1) đột phá; (2) phát minh nhảy vọt; (3) cường độ lao động", "B": "(1) đột phá; (2) phát minh nhảy vọt; (3) năng suất lao động", "C": "(1) nhảy vọt; (2) phát minh đột phá; (3) cường độ lao động", "D": "(1) nhảy vọt; (2) phát minh đột phá; (3) năng suất lao động"}, "answer": "D"}, {"n": 28, "q": "Chuyển từ lao động thủ công sang lao động sử dụng máy móc, th ực hi ện cơ giới hoá sản xuất bằng việc sử dụng năng lượng nước và hơi nước là nội dung cơ bản của cuộc cách mạng công nghiệp nào?", "options": {"A": "Cách mạng công nghiệp lần thứ nhất", "B": "Cách mạng công nghiệp lần thứ hai", "C": "Cách mạng công nghiệp lần thứ ba", "D": "Cách mạng công nghiệp lần thứ tư"}, "answer": "A"}, {"n": 29, "q": "Điền từ ngữ thích hợp vào chỗ chấm: Nội dung của Cách m ạng công nghi ệp lần thứ hai được thể hiện ở việc sử dụng năng lượng ...(1)... và động cơ điện, để tạo ra các ...(2)... có tính chuyên môn hoá cao, chuyển nền sản xuất ...(3)... sang n ền s ản xu ất điện - cơ khí và sang giai đoạn ...(4)... cục bộ trong s ản xu ất.", "options": {"A": "(1) điện; (2) dây chuyền sản xuất; (3) cơ khí; (4) tự động hoá", "B": "(1) nước; (2) dây chuyền sản xuất; (3) tự động hoá; (4) cơ khí", "C": "(1) nước; (2) xí nghiệp sản xuất; (3) cơ khí; (4) tự động hoá", "D": "(1) điện; (2) dây chuyền sản xuất; (3) thủ công; (4) tự động hoá"}, "answer": "A"}, {"n": 30, "q": "Internet ra đời vào khoảng thời gian nào của thế kỉ XX?", "options": {"A": "Thập niên 60", "B": "Thập niên 70", "C": "Thập niên 80", "D": "Thập niên 90"}, "answer": "D"}, {"n": 31, "q": "Cách mạng công nghiệp lần thứ tư có sự xuất hiện các công ngh ệ m ới là", "options": {"A": "công nghệ thông tin và máy tính", "B": "trí tuệ nhân tạo, big data, in 3D,...", "C": "động cơ điện, động cơ đốt trong,...", "D": "ngành chế tạo ôtô, điện thoại,..."}, "answer": "B"}, {"n": 32, "q": "Quá trình chuyển đổi nền sản xuất xã hội từ dựa trên lao động thủ công là chính sang nền sản xuất xã hội dựa chủ yếu trên lao động b ằng máy móc nh ằm t ạo ra năng suất lao động xã hội cao là nội dung của khái ni ệm nào?", "options": {"A": "Công nghiệp hoá", "B": "Hiện đại hoá", "C": "Tăng trưởng kinh tế", "D": "Phát triển kinh tế"}, "answer": "A"}, {"n": 33, "q": "Nguồn vốn chủ yếu để công nghiệp hoá ở các nước tư bản cổ điển không đến từ nguồn nào dưới đây?", "options": {"A": "Khai thác lao động làm thuê", "B": "Làm phá sản những người sản xuất nhỏ trong nông nghiệp", "C": "Nhận viện trợ từ các quốc gia phát triển", "D": "Xâm chiếm và cướp bóc thuộc địa"}, "answer": "C"}, {"n": 34, "q": "Mô hình công nghiệp hoá kiểu Liên Xô bắt đầu vào kho ảng thời gian nào và ở đâu?", "options": {"A": "Đầu những năm 1930 ở Liên Xô", "B": "Đầu những năm 1945 ở Liên Xô", "C": "Đầu những năm 1930 ở Đông Âu", "D": "Đầu những năm 1945 ở Đông Âu"}, "answer": "A"}, {"n": 35, "q": "Quốc gia nào thuộc nhóm các nước công nghiệp mới (NICs)?", "options": {"A": "Hoa Kỳ", "B": "Singapore", "C": "Việt Nam", "D": "Trung Quốc"}, "answer": "B"}, {"n": 36, "q": "Các nước công nghiệp mới (NICs) trung bình mất khoảng bao nhiêu năm đ ể th ực hiện thành công quá trình công nghiệp hoá, hiện đại hoá?", "options": {"A": "10 đến 15 năm", "B": "20 đến 30 năm", "C": "30 đến 40 năm", "D": "60 đến 80 năm"}, "answer": "B"}, {"n": 37, "q": "Nội dung nào dưới đây KHÔNG thể hiện vai trò của cách mạng công nghi ệp đ ối với sự phát triển?", "options": {"A": "Thúc đẩy sự phát triển lực lượng sản xuất", "B": "Thúc đẩy sự ra đời của các tổ chức độc quyền", "C": "Thúc đẩy đổi mới phương thức quản trị phát triển", "D": "Thúc đẩy hoàn thiện quan hệ sản xuất"}, "answer": "B"}, {"n": 38, "q": "“Đô thị thông minh” là khái niệm gắn với sự phát triển của cuộc cách mạng công nghiệp lần thứ mấy?", "options": {"A": "Lần thứ nhất", "B": "Lần thứ hai", "C": "Lần thứ ba", "D": "Lần thứ tư"}, "answer": "D"}, {"n": 39, "q": "Nội dung nào sau đây KHÔNG phải là đặc điểm chủ yếu của quá trình công nghiệp hoá, hiện đại hoá ở Việt nam?", "options": {"A": "Công nghiệp hoá, hiện đại hoá theo định hướng xã hội chủ nghĩa, thực hiện mục tiêu “dân giàu, nước mạnh, dân chủ, công bằng, văn minh”", "B": "Công nghiệp hoá, hiện đại hoá gắn với phát triển kinh tế tri thức", "C": "Công nghiệp hoá, hiện đại hoá trong điều kiện kinh tế thị trường định hướng xã hội chủ nghĩa", "D": "Công nghiệp hoá, hiện đại hoá trong bối cảnh hạn chế hợp tác, hội nhập kinh tế quốc tế"}, "answer": "D"}, {"n": 40, "q": "Nội dung nào dưới đây là đặc điểm chủ yếu của nền kinh tế tri thức?", "options": {"A": "Các ngành kinh tế thủ công, dựa vào sức lao động của con người là chính, ngày càng tăng và chiếm đa số", "B": "Học tập trở thành yêu cầu thường xuyên đối với mọi ngưòi và phát triển công nghiệp nặng trở thành nhiệm vụ trung tâm của xã hội", "C": "Tri thức trở thành lực lượng sản xuất trực tiếp, là nguồn lực quan trọng hàng đầu, quyết định sự tăng trưởng - phát triển kinh tế", "D": "Trí tuệ nhân tạo được ứng dụng rộng rãi trong mọi lĩnh vực và thiết lập được các mạng thông tin đa phương tiện phủ khắp nước"}, "answer": "C"}, {"n": 41, "q": "Nội dung của công nghiệp hoá, hiện đại hoá ở Việt Nam là…", "options": {"A": "tạo lập những điều kiện và thực hiện các nhiệm vụ để chuyển đổi nền sản xuất - xã hội lạc hậu sang nền sản xuất - xã hội hiện đại", "B": "tăng cường nhận viện trợ và thực hiện các nhiệm vụ để chuyển đổi nền sản xuất - xã hội lạc hậu sang nền sản xuất - xã hội hiện đại", "C": "tạo lập những điều kiện trong nước và và tăng cường nhận viện trợ nước ngoài để chuyển đổi nền sản xuất - xâ hội lạc hậu sang nền sản xuất - xã hội hiện đại", "D": "tăng cường họp tác, đầu tư quốc tế, từng bước hoàn thiện lực lượng sản xuất phù hợp với trình độ phát triển của quan hệ sản xuất"}, "answer": "A"}, {"n": 42, "q": "Nội dung nào dưới đây KHÔNG phải là yêu cầu cần đáp ứng của một cơ cấu kinh tế hợp lí, hiện đại và hiệu quả?", "options": {"A": "Khai thác, phân bổ và phát huy hiệu quả các nguồn lực trong nước, thu hút có hiệu quả các nguồn lực bên ngoài để phát triển kinh tế - xã hội", "B": "Phù hợp với cơ cấu kinh tế của tất cả các nước tiên tiến, hiện đại, có nền kinh tế phát triển cao trên thế giới", "C": "Cho phép ứng dụng những thành tựu khoa học - công nghệ mới, hiện đại vào các ngành, các vùng và các lĩnh vực của nền kinh tế", "D": "Phù hợp với xu thế phát triển chung của nền kinh tế và yêu cầu của toàn cầu hoá và hội nhập quốc tế"}, "answer": "B"}, {"n": 43, "q": "Cơ cấu ngành kinh tế giữ vị trí quan trọng nhất trong hệ thống cơ cấu kinh tế vì…", "options": {"A": "phản ánh trình độ phát triển của nền kinh tế và kết quả của quá trình thực hiện công nghiệp hoá, hiện đại hoá", "B": "là biểu hiện duy nhất của cơ cấu kinh tế và là thước đo kết quả của quá trình thực hiện công nghiệp hoá, hiện đại hoá", "C": "tập trung mọi nguồn lực của nền kinh tế và quyết định kết quả của quá trình thực hiện công nghiệp hoá, hiện đại hoá", "D": "không bị ảnh hưởng bởi các cơ cấu kinh tế khác và quyết định kết quả của quá trình thực hiện công nghiệp hoá, hiện đại hoá."}, "answer": "A"}, {"n": 44, "q": "Nhiệm vụ nào dưới đây không phải là nhiệm vụ mà công nghiệp hoá, hiện đại hoá ở nước ta cần thực hiện để ứng phó với những tác động tiêu cực của cuộc Cách mạng công nghiệp lần thứ tư?", "options": {"A": "Huy động tối đa các nguồn vốn viện trợ từ nước ngoài", "B": "Thực hiện chuyển đổi số nền kinh tế và quản trị xã hội", "C": "Đẩy mạnh công nghiệp hoá, hiện đại hoá nông nghiệp, nông thôn", "D": "Phát triển nguồn nhân lực đặc biệt là nguồn nhân lực chất lượng cao"}, "answer": "A"}, {"n": 45, "q": "Điền từ ngữ thích họp vào chỗ chấm: Hội nhập kinh tế quốc tế của một quốc gia là quá trình quốc gia đó thực hiện ...(1)... nền kinh tế của mình với nền kinh tế thế giới dựa trên sự ...(2)... lợi ích, đồng thời tuân thủ các ...(3)... quốc tế chung.", "options": {"A": "(1) gắn kết, (2) chia sẻ, (3) chuẩn mực", "B": "(1) hoà nhập, (2) hợp nhất, (3) chuẩn mực", "C": "(1) gắn kết, (2) hợp nhất, (3) chuẩn mực", "D": "(1) hoà nhập, (2) chia sẻ, (3) chuẩn mực"}, "answer": "A"}, {"n": 46, "q": "Toàn cầu hoá trên phương diện nào dưới đây là xu thế nổi trội nhất, vừa là trung tâm vừa là cơ sở và cũng là động lực thúc đẩy toàn cầu hoá các lĩnh vực khác?", "options": {"A": "Văn hoá", "B": "Xã hội", "C": "Chính trị", "D": "Kinh tế"}, "answer": "D"}, {"n": 47, "q": "Một trong những tác động tiêu cực của hội nhập kinh tế quốc tế đối với nước ta là…", "options": {"A": "tạo cơ hội để nâng cao chất lượng nguồn nhân lực", "B": "tạo điều kiện để thúc đẩy hội nhập của các lĩnh vực văn hoá, chính trị, củng cố an ninh, quốc phòng", "C": "mở rộng thị trường, tiếp thu khoa học - công nghệ, vốn, chuyển dịch cơ cấu kinh tế trong nước", "D": "làm gia tăng sự phụ thuộc của nền kinh tế quốc gia vào thị trường bên ngoài"}, "answer": "D"}, {"n": 48, "q": "Nội dung nào dưới đây không phải là tác động tiêu cực của hội nhập kinh tế quốc tế?", "options": {"A": "Làm gia tăng cạnh tranh gay gắt khiến nhiều doanh nghiệp và ngành kinh tế nước ta gặp khó khăn trong phát triển, thậm chí phá sản", "B": "Làm gia tăng sự phụ thuộc của nền kinh tế quốc gia vào thị trường bên ngoài", "C": "Tạo điều kiện để thúc đẩy hội nhập của các lĩnh vực văn hoá, chính trị, củng cố an ninh - quốc phòng", "D": "Có thể tạo ra một số thách thức với quyền lực nhà nước, chủ quyền quốc gia"}, "answer": "C"}, {"n": 49, "q": "Việt Nam chính thức trở thành thành viên của Tổ chức Thương mại Thế giới (WTO) vào năm", "options": {"A": "2004", "B": "2005", "C": "2006", "D": "2007"}, "answer": "D"}, {"n": 50, "q": "Hội nhập kinh tế quốc tế mang tính tất yếu khách quan vì", "options": {"A": "hội nhập kinh tế quốc tế là phương thức phát triển phổ biến của các nước", "B": "hội nhập kinh tế quốc tế là xu hướng phát triển riêng của các nước lớn trên thế giới", "C": "hội nhập kinh tế quốc tế góp phần hạn chế chủ quyền quốc gia của các nước kém phát triển", "D": "hội nhập kinh tế quốc tế không phải là con đường giúp các nước kém phát triển khắc phục nguy cơ tụt hậu."}, "answer": "A"}, {"n": 51, "q": "Nhận định nào dưới đây KHÔNG đúng khi nói về hội nhập kinh tế quốc tế?", "options": {"A": "Hội nhập kinh tế quốc tế là phương thức phát triển phổ biến của các nước", "B": "Hội nhập kinh tế quốc tế là xu hướng phát triển riêng của các nước lớn trên thế giới", "C": "Hội nhập kinh tế quốc tế tạo ra cơ hội để các quốc gia giải quyết những vấn đề toàn cầu đã và đang xuất hiện ngày càng nhiều", "D": "Hội nhập kinh tế quốc tế là con đường có thể giúp cho các nước đang và kém phát triển thu hẹp khoảng cách với các nước tiên tiến"}, "answer": "B"}, {"n": 52, "q": "Khẳng định nào dưới đây là đúng khi nói về hội nhập kinh tế quốc tế?", "options": {"A": "Chỉ những nước phát triển mới đủ điều kiện tham gia hội nhập kinh tế quốc tế", "B": "Các nước đang và kém phát triển không nên tham gia hội nhập kinh tế quốc tế", "C": "Hội nhập kinh tế quốc tế là xu hướng chung của tất cả các nước trên thế giới", "D": "Hội nhập kinh tế quốc tế là xu hướng riêng của các nước đang và kém phát triển"}, "answer": "C"}, {"n": 53, "q": "Nội dung của hội nhập kinh tế quốc tế ở nước ta là…", "options": {"A": "chuẩn bị các điều kiện để thực hiện hội nhập hiệu quả, thành công và thực hiện đa phương hoá các quan hệ đối ngoại", "B": "chuẩn bi các điều kiện để thực hiện hội nhập hiệu quả, thành công và thực hiện đa dạng các hình thức, các mức độ hội nhập kinh tế quốc tế", "C": "đa phương hoá các quan hệ đối ngoại và thực hiện các hình thức, các mức độ hội nhập kinh tế quốc tế", "D": "thực hiện các hình thức, các mức độ hội nhập kinh tế quốc tế và phát huy nội lực"}, "answer": "B"}, {"n": 54, "q": "Nội dung nào dưới đây không phải là biện pháp mà nước ta cần thực hiện để xây dựng thành công nền kinh tế độc lập, tự chủ đi đôi với tích cực và chủ động hội nhập kinh tế quốc tế?", "options": {"A": "Hoàn thiện, bổ sung đường lối chung và đường lối kinh tế, xây dựng và phát triển đất nước", "B": "Tăng cường mối quan hệ hợp tác với các nước phát triển trên thế giới bằng mọi giá", "C": "Đẩy mạnh quan hệ kinh tế đối ngoại và chủ động hội nhập kinh tế quốc tế", "D": "Tăng cường năng lực cạnh tranh của nền kinh tế bằng đổi mới, hoàn thiện thể chế kinh tế, hành chính"}, "answer": "B"}];
+let mode = "practice", order = [], idx = 0, picked = {}, checkedPractice = {}, startAt = null, timerInt = null, finished = false;
+const EXAM_SECONDS = 54 * 60;
+const LETTERS = ["A","B","C","D"];
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+const HKEY = "quizHistory:" + location.pathname;
+function loadHist(){ try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch(e){ return []; } }
+function saveHist(e){ const h = loadHist(); h.push(e); try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch(err){} }
+function fmtTime(t){ const d = new Date(t); const p = n => String(n).padStart(2,'0'); return p(d.getHours()) + ":" + p(d.getMinutes()) + " " + p(d.getDate()) + "/" + p(d.getMonth()+1) + "/" + d.getFullYear(); }
+function renderHistory(){
+  const h = loadHist();
+  const html = h.length ? ("<h3>Lịch sử làm bài — bạn đã làm " + h.length + " lần</h3>" + h.slice().reverse().slice(0,10).map((e, ri) => {
+    const n = h.length - ri;
+    return "<div class='hrow'><span>Lần " + n + " · " + fmtTime(e.t) + " · " + (e.mode === 'exam' ? "Thi thử" : "Luyện tập") + "</span><span><span style='color:#1d9d55;font-weight:600;'>Đúng " + e.right + "</span> · <span style='color:#d63b3b;font-weight:600;'>Sai " + (e.wrong + (e.blank||0)) + "</span> / " + e.total + " câu</span></div>";
+  }).join("") + "<div class='center' style='margin-top:10px;'><button class='btn ghost' style='padding:8px 16px;font-size:14px;' onclick='clearHist()'>Xóa lịch sử</button></div>") : "<h3>Lịch sử làm bài</h3><p style='font-size:14px;color:#5a6b80;'>Bạn chưa làm lần nào. Làm xong một lượt rồi nộp bài, kết quả đúng/sai của từng lần sẽ hiện ở đây.</p>";
+  const hs = document.getElementById('histStart'); if(hs){ hs.innerHTML = html; hs.classList.remove('hidden'); }
+  const hr = document.getElementById('histResult'); if(hr){ hr.innerHTML = h.length ? html : ""; hr.classList.toggle('hidden', !h.length); }
+}
+function clearHist(){ if(confirm("Xóa toàn bộ lịch sử làm bài trên máy này?")){ localStorage.removeItem(HKEY); renderHistory(); } }
+function goHome(){
+  finished = true; clearInterval(timerInt);
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-start').classList.remove('hidden');
+  renderHistory();
+  window.scrollTo({top:0});
+}
+
+function startQuiz(subset){
+  mode = document.querySelector('input[name="mode"]:checked') ? document.querySelector('input[name="mode"]:checked').value : mode;
+  let qs = subset ? subset.slice() : DATA.slice();
+  if(!subset && document.getElementById('shuffleQ').checked) shuffle(qs);
+  order = qs.map(q => {
+    let opts = LETTERS.filter(L => q.options[L] !== undefined && q.options[L] !== null && String(q.options[L]).trim() !== "").map(L => ({letter: L, text: q.options[L]}));
+    if(!subset && document.getElementById('shuffleA').checked) shuffle(opts);
+    return { n: q.n, q: q.q, note: q.note || "", options: opts, answerText: q.options[q.answer] };
+  });
+  idx = 0; picked = {}; checkedPractice = {}; finished = false;
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  document.getElementById('btnSubmit').classList.remove('hidden');
+  startAt = Date.now();
+  clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick();
+  render();
+}
+function tick(){
+  if(finished) return;
+  const el = Math.floor((Date.now()-startAt)/1000);
+  const t = document.getElementById('timer');
+  if(mode === 'exam'){
+    const left = Math.max(0, EXAM_SECONDS - el);
+    t.textContent = "⏱ Còn " + String(Math.floor(left/60)).padStart(2,'0') + ":" + String(left%60).padStart(2,'0');
+    if(left <= 0) submitQuiz();
+  } else {
+    t.textContent = "⏱ " + String(Math.floor(el/60)).padStart(2,'0') + ":" + String(el%60).padStart(2,'0');
+  }
+}
+function render(){
+  const item = order[idx];
+  document.getElementById('counter').textContent = "Câu " + (idx+1) + "/" + order.length;
+  document.getElementById('bar').style.width = ((idx+1)/order.length*100) + "%";
+  document.getElementById('qtext').textContent = item.q;
+  const box = document.getElementById('answers'); box.innerHTML = "";
+  item.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = "ans";
+    b.innerHTML = '<span class="tag">' + LETTERS[i] + '.</span>' ;
+    b.appendChild(document.createTextNode(o.text));
+    if(picked[idx] === i) b.classList.add('sel');
+    if(mode === 'practice' && checkedPractice[idx]){
+      if(o.text === item.answerText) b.classList.add('right');
+      else if(picked[idx] === i) b.classList.add('wrong');
+    }
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  const fb = document.getElementById('feedback');
+  if(mode === 'practice' && checkedPractice[idx]){
+    const ok = picked[idx] !== undefined && item.options[picked[idx]].text === item.answerText;
+    fb.className = "feedback " + (ok ? "ok" : "bad");
+    fb.textContent = ok ? "Đúng rồi!" : "Chưa đúng. Đáp án đúng: " + item.answerText;
+  } else { fb.className = "feedback"; fb.textContent = ""; }
+  const nt = document.getElementById('qnote');
+  if(item.note && (mode === 'exam' || checkedPractice[idx])) { nt.style.display = "block"; nt.textContent = item.note; }
+  else if(item.note && mode === 'practice' && checkedPractice[idx]) { nt.style.display = "block"; nt.textContent = item.note; }
+  else { nt.style.display = "none"; }
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === order.length - 1;
+  updateLive(); renderGrid();
+}
+function choose(i){
+  if(finished) return;
+  if(mode === 'practice' && checkedPractice[idx]) return;
+  picked[idx] = i;
+  if(mode === 'practice') checkedPractice[idx] = true;
+  render();
+}
+function updateLive(){
+  document.getElementById('scoreLive').textContent = "";
+}
+function go(d){ idx = Math.min(order.length-1, Math.max(0, idx + d)); render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function toggleGrid(){ document.getElementById('grid').classList.toggle('hidden'); }
+function renderGrid(){
+  const g = document.getElementById('grid'); g.innerHTML = "";
+  order.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    if(picked[i] !== undefined) b.classList.add('done');
+    if(i === idx) b.classList.add('cur');
+    b.onclick = () => { idx = i; render(); };
+    g.appendChild(b);
+  });
+}
+function submitQuiz(){
+  if(finished) return;
+  if(mode === 'practice'){ finish(); return; }
+  const un = order.length - Object.keys(picked).length;
+  if(un > 0 && !confirm("Bạn còn " + un + " câu chưa chọn đáp án. Nộp bài luôn nhé?")) return;
+  finish();
+}
+function finish(){
+  finished = true; clearInterval(timerInt);
+  let right = 0; const wrongIdx = [];
+  order.forEach((it, i) => {
+    const ok = picked[i] !== undefined && it.options[picked[i]].text === it.answerText;
+    if(ok) right++; else wrongIdx.push(i);
+  });
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = right + "/" + order.length;
+  let answeredWrong = 0, blank = 0;
+  order.forEach((it, i) => { if(picked[i] === undefined) blank++; else if(it.options[picked[i]].text !== it.answerText) answeredWrong++; });
+  const bd = "<span class='ok'>Đúng: " + right + " câu</span> · <span class='bad'>Sai: " + answeredWrong + " câu</span>" + (blank ? " · <span class='skip'>Chưa làm: " + blank + " câu</span>" : "");
+  document.getElementById('finalBreakdown').innerHTML = bd;
+  document.getElementById('finalBreakdown2').innerHTML = bd;
+  if(order.length === DATA.length) saveHist({ t: Date.now(), mode: mode, total: order.length, right: right, wrong: answeredWrong, blank: blank });
+  renderHistory();
+  const pct = Math.round(right / order.length * 100);
+  document.getElementById('finalMsg').textContent = "Đúng " + pct + "%" + (wrongIdx.length ? " — xem lại " + wrongIdx.length + " câu sai ở dưới nhé." : " — xuất sắc, đúng hết!");
+  const btn = document.getElementById('btnRetryWrong');
+  btn.classList.toggle('hidden', wrongIdx.length === 0);
+  const rv = document.getElementById('review'); rv.innerHTML = wrongIdx.length ? "<h3 style='margin-bottom:6px;'>Các câu làm sai / chưa làm:</h3>" : "";
+  wrongIdx.forEach(i => {
+    const it = order[i];
+    const div = document.createElement('div'); div.className = "item";
+    const your = picked[i] === undefined ? "(chưa chọn)" : it.options[picked[i]].text;
+    div.innerHTML = "<b>Câu " + it.n + ":</b> " + it.q + "<br><span class='yours'>Bạn chọn: " + your + "</span><br><span class='correct'>Đáp án đúng: " + it.answerText + "</span>" + (it.note ? "<br><small style='color:#8a6d1a'>" + it.note + "</small>" : "");
+    rv.appendChild(div);
+  });
+  window.scrollTo({top:0});
+}
+function retryWrong(){
+  const wrongKeys = order.filter((it, i) => !(picked[i] !== undefined && it.options[picked[i]].text === it.answerText)).map(it => it.n + "|" + it.q);
+  const subset = DATA.filter(q => wrongKeys.includes(q.n + "|" + q.q));
+  mode = 'practice';
+  startQuiz(subset);
+}
+renderHistory();
+</script>
+<!-- QUIZ-GATE-START -->
+<style>
+#qg-overlay{position:fixed;inset:0;background:#f2f5fa;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#qg-box{background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(31,59,99,.15);max-width:420px;width:100%;padding:26px 22px;text-align:center}
+#qg-box h2{font-size:19px;color:#1f3b63;margin-bottom:8px}
+#qg-box p{font-size:14px;color:#5a6b80;margin-bottom:14px;line-height:1.5}
+#qg-box input{width:100%;padding:12px;border:1.5px solid #cfd9e6;border-radius:9px;font-size:15px;margin-bottom:10px}
+#qg-box button{width:100%;padding:13px;border:0;border-radius:9px;background:#1f5fa8;color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:8px}
+#qg-box button.secondary{background:#e8eef6;color:#1f3b63}
+#qg-msg{font-size:14px;min-height:20px;margin-bottom:8px}
+#qg-msg.err{color:#c0392b}#qg-msg.ok{color:#1e8449}
+#qg-watermark{position:fixed;right:10px;bottom:8px;z-index:99998;font-size:12px;color:rgba(31,59,99,.45);pointer-events:none;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+</style>
+<div id="qg-overlay"><div id="qg-box">
+<h2>Xác nhận người học</h2>
+<p id="qg-intro">Nhập họ tên của bạn để đăng ký vào làm bài. Sau khi được người bán xác nhận, bạn sẽ nhận mã riêng để kích hoạt trên thiết bị này.</p>
+<div id="qg-msg"></div>
+<input id="qg-name" placeholder="Họ và tên" autocomplete="name">
+<input id="qg-phone" placeholder="Số điện thoại (không bắt buộc)" autocomplete="tel">
+<input id="qg-code" placeholder="Mã kích hoạt" style="display:none;text-transform:uppercase">
+<button id="qg-register">Đăng ký vào làm bài</button>
+<button id="qg-have-code" class="secondary">Tôi đã có mã kích hoạt</button>
+<button id="qg-activate" style="display:none">Kích hoạt</button>
+</div></div>
+<script>
+(function(){
+var API="https://quiz-gate.quizgate-nam.workers.dev";
+var SUBJECT="ktct";var QUIZ="ktct-chuong6";
+function ls(k,v){if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}
+var deviceId=ls("qg_device");
+if(!deviceId){deviceId="d"+Math.random().toString(36).slice(2)+Date.now().toString(36);ls("qg_device",deviceId);}
+var msg=document.getElementById("qg-msg");
+function show(t,cls){msg.textContent=t;msg.className=cls||"";}
+function openQuiz(name){
+  var o=document.getElementById("qg-overlay");if(o)o.remove();
+  var w=document.createElement("div");w.id="qg-watermark";w.textContent="Bài làm của: "+name;
+  document.body.appendChild(w);
+}
+function post(path,data){
+  return fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})
+    .then(function(r){return r.json().then(function(j){return{status:r.status,body:j};});});
+}
+var session=ls("qg_session_"+SUBJECT);
+if(session){
+  post("/validate",{session:session,subject:SUBJECT,deviceId:deviceId}).then(function(res){
+    if(res.body.ok){openQuiz(res.body.name);}
+    else{localStorage.removeItem("qg_session_"+SUBJECT);show("Phiên đã hết hạn hoặc bị khóa, vui lòng đăng ký lại.","err");}
+  }).catch(function(){show("Không kết nối được hệ thống xác nhận, kiểm tra mạng rồi tải lại trang.","err");});
+}
+var nameInput=document.getElementById("qg-name");
+if(ls("qg_name"))nameInput.value=ls("qg_name");
+document.getElementById("qg-register").onclick=function(){
+  var name=nameInput.value.trim();
+  if(!name){show("Bạn nhập họ tên trước nhé.","err");return;}
+  ls("qg_name",name);
+  show("Đang gửi đăng ký...");
+  post("/register",{name:name,phone:document.getElementById("qg-phone").value.trim(),quiz:QUIZ,subject:SUBJECT,deviceId:deviceId})
+  .then(function(res){
+    if(res.body.status==="pending")show("Đã ghi nhận đăng ký của "+name+". Vui lòng chờ người bán xác nhận, sau đó bấm \"Tôi đã có mã kích hoạt\" để nhập mã.","ok");
+    else if(res.body.status==="approved")show("Bạn đã được xác nhận. Bấm \"Tôi đã có mã kích hoạt\" để nhập mã người bán gửi.","ok");
+    else if(res.body.status==="active")show("Thiết bị này đã kích hoạt. Nếu không vào được, liên hệ người bán.","ok");
+    else if(res.body.status==="locked")show("Tài khoản đã bị khóa. Liên hệ người bán.","err");
+    else show(res.body.error||"Có lỗi, thử lại sau.","err");
+  }).catch(function(){show("Không kết nối được hệ thống, kiểm tra mạng rồi thử lại.","err");});
+};
+document.getElementById("qg-have-code").onclick=function(){
+  document.getElementById("qg-code").style.display="block";
+  document.getElementById("qg-activate").style.display="block";
+  document.getElementById("qg-register").style.display="none";
+  this.style.display="none";
+  show("Nhập mã kích hoạt người bán đã gửi cho bạn.");
+};
+document.getElementById("qg-activate").onclick=function(){
+  var name=nameInput.value.trim();
+  var code=document.getElementById("qg-code").value.trim();
+  if(!name||!code){show("Nhập đủ họ tên và mã kích hoạt nhé.","err");return;}
+  ls("qg_name",name);
+  show("Đang kích hoạt...");
+  post("/activate",{name:name,code:code,subject:SUBJECT,deviceId:deviceId}).then(function(res){
+    if(res.body.ok){ls("qg_session_"+SUBJECT,res.body.session);openQuiz(res.body.name);}
+    else show(res.body.error||"Kích hoạt không thành công.","err");
+  }).catch(function(){show("Không kết nối được hệ thống, kiểm tra mạng rồi thử lại.","err");});
+};
+})();
+</script>
+<!-- QUIZ-GATE-END -->
+</body>
+</html>
